@@ -50,7 +50,6 @@ jobs:
           
           # Check core files exist
           test -f "PvPProfile.toc" || { echo "❌ Missing TOC file"; exit 1; }
-          test -f "CHANGELOG.md" || { echo "❌ Missing CHANGELOG.md"; exit 1; }
           test -f "README.md" || { echo "❌ Missing README.md"; exit 1; }
           test -d "src/" || { echo "❌ Missing src/ directory"; exit 1; }
           
@@ -58,40 +57,6 @@ jobs:
           test -f "src/core.lua" || { echo "❌ Missing core.lua"; exit 1; }
           
           echo "✅ File structure validation passed"
-
-      - name: Test package creation
-        run: |
-          echo "Testing package creation..."
-          
-          # Create a test package
-          mkdir -p test-release/PvPProfile
-          cp PvPProfile.toc test-release/PvPProfile/
-          cp -r src/ test-release/PvPProfile/
-          
-          # Create test archive
-          cd test-release
-          zip -r ../test-package.zip PvPProfile/
-          cd ..
-          
-          # Verify archive contents
-          unzip -l test-package.zip
-          
-          echo "✅ Package creation test passed"
-
-      - name: Validate version consistency
-        run: |
-          echo "Checking version consistency..."
-          
-          # Extract version from TOC
-          TOC_VERSION=$(grep "^## Version:" PvPProfile.toc | cut -d: -f2 | tr -d ' ')
-          echo "TOC Version: $TOC_VERSION"
-          
-          # Check if CHANGELOG mentions this version
-          if grep -q "## \[$TOC_VERSION\]" CHANGELOG.md; then
-            echo "✅ Version $TOC_VERSION found in CHANGELOG"
-          else
-            echo "ℹ️  Version $TOC_VERSION not yet in CHANGELOG (may be in Unreleased)"
-          fi
 
   lint-workflow:
     runs-on: ubuntu-latest

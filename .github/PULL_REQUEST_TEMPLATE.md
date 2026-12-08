@@ -40,7 +40,6 @@ If applicable, add screenshots or videos demonstrating the changes.
 - [ ] I have performed a self-review of my code
 - [ ] I have commented my code, particularly in hard-to-understand areas
 - [ ] I have made corresponding changes to the documentation
-- [ ] I have updated CHANGELOG.md with my changes
 - [ ] My changes generate no new warnings or errors
 - [ ] I have tested my changes thoroughly
 

@@ -1,22 +1,5 @@
 {
   "diagnostics": {
-    "globals": [
-      "print",
-      "CreateFrame",
-      "UIParent",
-      "GameFontNormal",
-      "GameFontHighlight",
-      "GetRealmName",
-      "UnitGUID",
-      "UnitName",
-      "UnitExists",
-      "GetCurrentRegion",
-      "SlashCmdList",
-      "C_LFGList",
-      "C_FriendList",
-      "Menu",
-      "PvPProfileDB"
-    ],
     "disable": [
       "undefined-global",
       "lowercase-global"

@@ -4,11 +4,10 @@
 #
 # Automates the full release flow:
 #   1. (optional) Bump Retail/Classic interface versions in both TOC files
-#   2. Sync package.json (version, wow.interface, curseforge gameVersions)
-#   3. Update the Game Version badge in README.md
-#   4. Scaffold ReleaseNotes/vX.Y.Z.md from a template (REQUIRED: the release
+#   2. Update the Game Version badge in README.md
+#   3. Scaffold ReleaseNotes/vX.Y.Z.md from a template (REQUIRED: the release
 #      workflow copies this file to CHANGELOG.md, so a release without it fails)
-#   5. Commit, tag and push -> triggers the GitHub Actions release pipeline
+#   4. Commit, tag and push -> triggers the GitHub Actions release pipeline
 #
 # Usage:
 #   scripts/release.sh [VERSION] [options]
@@ -61,7 +60,7 @@ ASSUME_YES=false
 DRY_RUN=false
 
 print_help() {
-    sed -n '3,30p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,26p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 }
 
@@ -154,12 +153,6 @@ update_interface_versions_in_readme() {
     echo -e "${GREEN}✅ README.md badge -> ${retail_version} | ${classic_version}${NC}"
 }
 
-# Update a top-level "key": "value" string in package.json (simple, dependency-free)
-set_json_string() {
-    local key=$1 value=$2 file="package.json"
-    sed_i "s/\"${key}\": \"[^\"]*\"/\"${key}\": \"${value}\"/" "$file"
-}
-
 create_release_notes() {
     local version=$1 retail_version=$2 classic_version=$3 notes=$4 release_type=$5
     local notes_file="ReleaseNotes/v${version}.md"
@@ -222,7 +215,7 @@ EOF
 # ---------------------------------------------------------------------------
 # Pre-flight checks
 # ---------------------------------------------------------------------------
-[ -f "package.json" ] || { echo -e "${RED}❌ package.json not found! Run from repo root.${NC}"; exit 1; }
+[ -f "$RETAIL_TOC" ] || { echo -e "${RED}❌ $RETAIL_TOC not found! Run from repo root.${NC}"; exit 1; }
 
 # Apply interface bumps (if requested) BEFORE reading current values
 if [ -n "$NEW_RETAIL_INTERFACE" ]; then
@@ -248,25 +241,12 @@ echo -e "${BLUE}📋 Interface versions:${NC}"
 echo -e "   Retail:  ${GREEN}$RETAIL_VERSION${NC} (Interface: $RETAIL_INTERFACE)"
 echo -e "   Classic: ${GREEN}$CLASSIC_VERSION${NC} (Interface: $CLASSIC_INTERFACE)"
 
-# Sync package.json interface fields
-set_json_string "interface" "$RETAIL_INTERFACE"
-# distribution.curseforge.gameVersions -> [retail, classic]
-awk -v retail="$RETAIL_INTERFACE" -v classic="$CLASSIC_INTERFACE" '
-    /"gameVersions": \[/ { print; in_gv=1; printed=0; next }
-    in_gv && /\]/ {
-        if (!printed) { printf "        \"%s\",\n        \"%s\"\n", retail, classic; printed=1 }
-        print; in_gv=0; next
-    }
-    in_gv { next }
-    { print }
-' package.json > package.json.tmp && mv package.json.tmp package.json
-echo -e "${GREEN}✅ package.json: interface + curseforge gameVersions synced${NC}"
-
 # Update README badge
 update_interface_versions_in_readme "$RETAIL_VERSION" "$CLASSIC_VERSION"
 
-# Get current version from package.json
-CURRENT_VERSION=$(grep '"version":' package.json | head -1 | cut -d'"' -f4)
+# Get current version from the latest tag
+CURRENT_VERSION=$(git describe --tags --abbrev=0 2>/dev/null || echo "unknown")
+CURRENT_VERSION=${CURRENT_VERSION#v}
 echo -e "${BLUE}📋 Current version: ${GREEN}$CURRENT_VERSION${NC}"
 
 # Branch check
@@ -286,10 +266,6 @@ validate_version "$NEW_VERSION"
 if git tag -l "v$NEW_VERSION" | grep -q "v$NEW_VERSION"; then
     echo -e "${RED}❌ Tag v$NEW_VERSION already exists!${NC}"; exit 1
 fi
-
-# Bump version in package.json
-echo -e "${BLUE}📝 Bumping version $CURRENT_VERSION -> $NEW_VERSION...${NC}"
-set_json_string "version" "$NEW_VERSION"
 
 # Scaffold release notes (REQUIRED by the release workflow)
 create_release_notes "$NEW_VERSION" "$RETAIL_VERSION" "$CLASSIC_VERSION" "$NOTES" "$RELEASE_TYPE"
@@ -318,8 +294,9 @@ COMMIT_MSG="Release v$NEW_VERSION (interface $RETAIL_VERSION/$CLASSIC_VERSION)"
 [ -n "$NOTES" ] && COMMIT_MSG="$COMMIT_MSG: $NOTES"
 
 echo -e "${BLUE}💾 Committing...${NC}"
-git add package.json README.md "$RETAIL_TOC" "$CLASSIC_TOC" "ReleaseNotes/v${NEW_VERSION}.md"
-git commit -m "$COMMIT_MSG"
+git add README.md "$RETAIL_TOC" "$CLASSIC_TOC" "ReleaseNotes/v${NEW_VERSION}.md"
+# Nothing is staged when the notes were committed earlier and no interface changed
+git diff --cached --quiet || git commit -m "$COMMIT_MSG"
 
 echo -e "${BLUE}🏷️  Tagging v$NEW_VERSION...${NC}"
 git tag "v$NEW_VERSION" -m "Release version $NEW_VERSION (Interface: $RETAIL_VERSION/$CLASSIC_VERSION)"

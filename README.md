@@ -272,8 +272,7 @@ Realm names are automatically translated from WoW's internal format to websites 
 The project uses GitHub Actions for:
 - **Automated testing** on every push/PR
 - **Multi-platform releases** to CurseForge, Wago, and WowUp
-- **Version management** and changelog generation
-- **Package validation** and integrity checking
+- **Changelogs** published from the release notes
 
 ### Project Structure
 ```
@@ -284,7 +283,7 @@ PvPProfile/
 ├── assets/                         # Images and screenshots
 │   └── README.md                   # Image documentation
 ├── ReleaseNotes/                   # Release notes for each version
-├── scripts/                        # Scripts for automated testing and release
+├── scripts/                        # Release script
 ├── src/                            # Source code
 │   ├── config.lua                  # Configuration management and version detection
 │   ├── db/                         # Database files
@@ -301,7 +300,6 @@ PvPProfile/
 │   ├── events.lua                  # Event handling coordination
 │   ├── commands.lua                # Slash command handling
 │   └── core.lua                    # Main initialization and coordination
-├── CHANGELOG.md                    # Version history and changes
 ├── README.md                       # This file
 └── LICENSE                         # License file
 ```
@@ -309,7 +307,7 @@ PvPProfile/
 ### Debug Mode
 Enable debug output by using the slash command:
 ```
-/checkpvp debug
+/pvpprofile debug
 ```
 
 This will show detailed information about:
@@ -340,7 +338,7 @@ See [`assets/README.md`](./assets/README.md) for detailed image requirements and
 
 ## Changelog
 
-See [CHANGELOG.md](CHANGELOG.md) for a detailed list of all changes and updates. 
+See [ReleaseNotes](./ReleaseNotes) for the changes in each version.
 
 ## 💝 Acknowledgments
 
