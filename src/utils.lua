@@ -11,7 +11,7 @@ function ns.utils.DebugPrint(...)
 end
 
 -- Secret values only exist on Retail 12.0+; elsewhere nothing is secret
-local issecretvalue = issecretvalue or function() return false end
+local issecretvalue = issecretvalue or function(_) return false end
 
 -- Check if any of the given values is a secret value
 function ns.utils.IsSecret(...)
