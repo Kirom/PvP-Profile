@@ -1,36 +1,38 @@
-local _, ns = ...
+local addonName, ns = ...
 
--- Events module for handling WoW game events
+-- Event handling module
 ns.events = {}
 
--- Create event frame
+-- Event frame
 local eventFrame = CreateFrame("Frame")
 
--- Event handlers
-local function OnAddonLoaded(_, addonName)
-    if addonName == "PvPProfile" then
+-- Initialize the addon
+local function InitializeAddon()
+    ns.utils.DebugPrint("Initializing addon...")
+    ns.menu.RegisterMenuHooks()
 
-        print("|cff00ff00PvP Profile|r: Addon loaded!")
+    -- Unregister this event since we only need it once
+    eventFrame:UnregisterEvent("ADDON_LOADED")
+end
+
+-- Event handling function
+local function OnEvent(_, event, ...)
+    if event == "ADDON_LOADED" then
+        local loadedAddonName = ...
+        if loadedAddonName == addonName then
+            InitializeAddon()
+        end
+    elseif event == "PLAYER_LOGIN" then
         print(
-            "|cff00ff00PvP Profile|r: Type |cffffffff/pvp|r or navigate to the",
-            "Options > AddOns > PvP Profile menu for options."
+            "|cff00ff00PvP Profile|r addon loaded successfully!\n" ..
+            "Type |cffffcc00/pvpprofile|r or |cffffcc00/pvp|r for options."
         )
-
-        -- Register menu hooks once the addon is loaded
-        ns.menu.RegisterMenuHooks()
-
-        -- Unregister this event since we only need it once
-        eventFrame:UnregisterEvent("ADDON_LOADED")
     end
 end
 
--- Initialize events
+-- Register events and set up event handling
 function ns.events.Initialize()
-    -- Register for addon loaded event
     eventFrame:RegisterEvent("ADDON_LOADED")
-    eventFrame:SetScript("OnEvent", function(_, event, ...)
-        if event == "ADDON_LOADED" then
-            OnAddonLoaded(event, ...)
-        end
-    end)
+    eventFrame:RegisterEvent("PLAYER_LOGIN")
+    eventFrame:SetScript("OnEvent", OnEvent)
 end

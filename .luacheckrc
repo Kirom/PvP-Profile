@@ -30,11 +30,6 @@ globals = {
     "UnitGUID",
     "GetRealmName",
 
-    -- Event API
-    "RegisterEvent",
-    "UnregisterEvent",
-    "SetScript",
-
     -- Slash command API
     "SlashCmdList",
     "SLASH_PVPPROFILE1",
@@ -42,10 +37,6 @@ globals = {
 
     -- Menu system API (TWW+)
     "Menu",
-
-    -- WoW-specific constants
-    "MENU_LFG_FRAME_SEARCH_ENTRY",
-    "MENU_LFG_FRAME_MEMBER_APPLY",
 }
 
 -- Read-only globals (WoW API that should not be modified)
@@ -59,19 +50,6 @@ read_globals = {
     "GetCurrentRegion",
     "IsControlKeyDown",
     "WOW_PROJECT_ID",
-
-    -- Menu constants
-    "MENU_UNIT_PLAYER",
-    "MENU_UNIT_PARTY",
-    "MENU_UNIT_RAID_PLAYER",
-    "MENU_UNIT_FRIEND",
-    "MENU_UNIT_GUILD",
-    "MENU_UNIT_COMMUNITIES_GUILD_MEMBER",
-    "MENU_UNIT_COMMUNITIES_WOW_MEMBER",
-    "MENU_UNIT_BN_FRIEND",
-    "MENU_UNIT_SELF",
-    "MENU_UNIT_ENEMY_PLAYER",
-    "MENU_UNIT_OTHER_PLAYER",
 }
 
 -- Files and directories to check

@@ -6,14 +6,14 @@ ns.commands = {}
 -- Help text
 local function ShowHelp()
     print("|cff00ff00PvP Profile|r - Available commands:")
-    print("/pvpprofile or /pvp - Show this help")
-    print("/pvpprofile namerealm - Toggle name-realm button in context menus")
-    print("/pvpprofile autoclose - Toggle auto-close dialog")
-    print("/pvpprofile debug - Toggle debug output")
-    print("/pvpprofile options - Open options panel")
-    print("/pvpprofile providers - List available providers")
-    print("/pvpprofile enable <provider> - Enable a provider")
-    print("/pvpprofile disable <provider> - Disable a provider")
+    print("  |cffffcc00/pvpprofile|r or |cffffcc00/pvp|r - Show this help")
+    print("  |cffffcc00/pvpprofile namerealm|r - Toggle name-realm button in context menus")
+    print("  |cffffcc00/pvpprofile autoclose|r - Toggle auto-close dialog")
+    print("  |cffffcc00/pvpprofile debug|r - Toggle debug output")
+    print("  |cffffcc00/pvpprofile options|r - Open options panel")
+    print("  |cffffcc00/pvpprofile providers|r - List available providers")
+    print("  |cffffcc00/pvpprofile enable <provider>|r - Enable a provider")
+    print("  |cffffcc00/pvpprofile disable <provider>|r - Disable a provider")
 end
 
 -- Handle slash commands

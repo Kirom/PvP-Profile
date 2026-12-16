@@ -38,4 +38,4 @@ src/events.lua
 src/commands.lua
 
 # Core coordination
-src/core.lua 
+src/core.lua

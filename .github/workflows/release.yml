@@ -25,8 +25,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      
-      - name: Generate CHANGELOG.md for this version
+
+      - name: Generate CHANGELOG.md for current version
         run: |
           VERSION=$(git describe --tags --abbrev=0)
           cp "ReleaseNotes/${VERSION}.md" CHANGELOG.md

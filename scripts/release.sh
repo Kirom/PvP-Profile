@@ -34,19 +34,19 @@ YELLOW='\033[1;33m'
 BLUE='\033[0;34m'
 NC='\033[0m' # No Color
 
-# Portable in-place sed (BSD/macOS sed requires -i '', GNU sed requires -i)
+# Portable in-place sed (BSD/macOS requires -i '', GNU requires -i)
 sed_i() {
-    local expr=$1 file=$2
     if sed --version >/dev/null 2>&1; then
-        sed -i "$expr" "$file"
+        sed -i "$@"
     else
-        sed -i '' "$expr" "$file"
+        sed -i '' "$@"
     fi
 }
 
 RETAIL_TOC="PvPProfile.toc"
 CLASSIC_TOC="PvPProfile_Classic.toc"
 REPO_URL="https://github.com/Kirom/PvP-Profile"
+DISCORD_URL="https://discord.gg/5sMTavfNsE"
 
 # ---------------------------------------------------------------------------
 # Argument parsing
@@ -165,12 +165,10 @@ create_release_notes() {
     fi
 
     mkdir -p ReleaseNotes
-    local overview change_body
+    local change_body
     if [ -n "$notes" ]; then
-        overview="$notes"
         change_body="- ${notes}"
     else
-        overview="TODO: summarize this release."
         change_body="- TODO: describe the changes in this release"
     fi
 
@@ -178,33 +176,26 @@ create_release_notes() {
 # PvP Profile v${version} Release Notes
 
 **Release Date:** ${date_str}
-**Version:** ${version}
 **Type:** ${release_type}
-**Compatibility:** Retail ${retail_version} / MoP Classic ${classic_version}
-
-## Overview
-
-${overview}
-
-## Changes
-
-${change_body}
-
-## Known Issues
-
-None reported for this version.
-
-## Support
-
-If you encounter any issues with this release, please:
-1. Check the [GitHub Issues](${REPO_URL}/issues) page
-2. Ensure you're using the correct version for your WoW client (retail vs classic)
-3. Try disabling other addons to check for conflicts
-4. Check the [Discord](https://discord.gg/5sMTavfNsE)
+**Compatibility:**
+- **Retail**: World of Warcraft (${retail_version})
+- **MoP Classic**: Mists of Pandaria Classic (${classic_version})
 
 ---
 
-**Thank you for using PvP Profile!**
+## 🔄 Changes
+
+${change_body}
+
+## 📞 **Support**
+
+- **Discord**: [Join our Discord server](${DISCORD_URL})
+- **GitHub Issues**: [GitHub Issues](${REPO_URL}/issues)
+- **Documentation**: Full documentation available in the repository
+
+---
+
+**Happy PvP hunting!** 🗡️⚔️
 EOF
     echo -e "${GREEN}✅ Created release notes: ${notes_file}${NC}"
     if [ -z "$notes" ]; then

@@ -6,7 +6,7 @@ ns.menu = {}
 -- Track selected player for dropdown menus
 local selectedName, selectedRealm
 
--- Valid menu types (same as original addon)
+-- Valid menu types
 local validTags = {
     MENU_LFG_FRAME_SEARCH_ENTRY = 1,
     MENU_LFG_FRAME_MEMBER_APPLY = 1,
@@ -22,7 +22,7 @@ local validTypes = {
     COMMUNITIES_WOW_MEMBER = true,
     BN_FRIEND = true,
     SELF = true,
-    -- ENEMY_PLAYER excluded: causes taint errors in secure contexts (battlegrounds)
+    ENEMY_PLAYER = true,
     OTHER_PLAYER = true,
 }
 
@@ -36,7 +36,21 @@ local function IsValidMenu(rootDescription, contextData)
     return which and validTypes[which]
 end
 
--- Get name and realm from LFG info (same as original)
+-- Check if the menu is for a player whose identity is secret (12.0+ PvP/instance restrictions).
+-- The menu title then holds a secret name, and any element we add taints the menu layout,
+-- which fails with "attempt to perform numeric conversion on a secret number value".
+local function HasSecretIdentity(contextData)
+    if not contextData then
+        return false
+    end
+    if ns.utils.IsSecret(contextData.name, contextData.server) then
+        return true
+    end
+    local unit = contextData.unit
+    return unit ~= nil and ns.utils.IsSecret(UnitName(unit))
+end
+
+-- Get name and realm from LFG info
 local function GetLFGListInfo(owner)
     local resultID = owner.resultID
     if resultID then
@@ -66,7 +80,7 @@ local function GetLFGListInfo(owner)
     return nil, nil
 end
 
--- Get Battle.net account info (same as original)
+-- Get Battle.net account info
 local function GetBNetAccountInfo(accountInfo)
     if not accountInfo or not accountInfo.gameAccountInfo then
         return nil, nil
@@ -80,7 +94,7 @@ local function GetBNetAccountInfo(accountInfo)
     return characterName, realmName, characterLevel
 end
 
--- Get name and realm from menu context (same as original)
+-- Get name and realm from menu context
 local function GetNameRealmForMenu(owner, rootDescription, contextData)
     -- Handle LFG list info
     if not contextData then
@@ -95,6 +109,7 @@ local function GetNameRealmForMenu(owner, rootDescription, contextData)
     local name, realm
 
     -- Use contextData.name and contextData.server if both are available
+    -- This is the most reliable source for cross-realm players
     if contextData.name and contextData.server then
         name = contextData.name
         realm = contextData.server
@@ -106,6 +121,7 @@ local function GetNameRealmForMenu(owner, rootDescription, contextData)
     local unit = contextData.unit
     if unit and UnitExists(unit) then
         name, realm = ns.utils.GetNameRealm(UnitName(unit))
+        -- If we have contextData.server, prefer it over parsed realm
         if contextData.server then
             realm = contextData.server
             ns.utils.DebugPrint("Data found in unit name with contextData server: name =", name, "server =", realm)
@@ -146,21 +162,7 @@ local function GetNameRealmForMenu(owner, rootDescription, contextData)
     return nil, nil
 end
 
--- Check if the menu is for a player whose identity is secret (12.0+ PvP/instance restrictions).
--- The menu title then holds a secret name, and any element we add taints the menu layout,
--- which fails with "attempt to perform numeric conversion on a secret number value".
-local function HasSecretIdentity(contextData)
-    if not contextData then
-        return false
-    end
-    if ns.utils.IsSecret(contextData.name, contextData.server) then
-        return true
-    end
-    local unit = contextData.unit
-    return unit ~= nil and ns.utils.IsSecret(UnitName(unit))
-end
-
--- Hook into the dropdown menu system - UPDATED for multiple providers
+-- Hook into the dropdown menu system
 local function AddPvPProfileOptions(owner, rootDescription, contextData)
     -- Leave menus with secret player data untouched (also keeps secrets out of debug output)
     if HasSecretIdentity(contextData) then
@@ -174,6 +176,18 @@ local function AddPvPProfileOptions(owner, rootDescription, contextData)
             "contextData.which =", contextData.which, "contextData.unit =", contextData.unit,
             "contextData.name =", contextData.name, "contextData.server =", contextData.server
         )
+        if contextData.accountInfo then
+            ns.utils.DebugPrint("Found accountInfo =", contextData.accountInfo)
+            if contextData.accountInfo.gameAccountInfo then
+                local gameInfo = contextData.accountInfo.gameAccountInfo
+                ns.utils.DebugPrint(
+                    "gameAccountInfo - characterName =", gameInfo.characterName, "realmName =", gameInfo.realmName
+                )
+            end
+        end
+        if contextData.friendsList then
+            ns.utils.DebugPrint("friendsList index =", contextData.friendsList)
+        end
     else
         ns.utils.DebugPrint("No contextData, rootDescription.tag =", rootDescription.tag)
     end
@@ -261,8 +275,7 @@ function ns.menu.RegisterMenuHooks()
             ModifyMenu("MENU_UNIT_COMMUNITIES_WOW_MEMBER", ns.utils.GenerateClosure(AddPvPProfileOptions))
             ModifyMenu("MENU_UNIT_BN_FRIEND", ns.utils.GenerateClosure(AddPvPProfileOptions))
             ModifyMenu("MENU_UNIT_SELF", ns.utils.GenerateClosure(AddPvPProfileOptions))
-            -- MENU_UNIT_ENEMY_PLAYER excluded: enemy unit frames in BGs use secure
-            -- context for targeting, causing taint errors in MeasureFrameExtents
+            ModifyMenu("MENU_UNIT_ENEMY_PLAYER", ns.utils.GenerateClosure(AddPvPProfileOptions))
             ModifyMenu("MENU_UNIT_OTHER_PLAYER", ns.utils.GenerateClosure(AddPvPProfileOptions))
         end)
 
