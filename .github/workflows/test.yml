@@ -44,6 +44,11 @@ jobs:
             exit 1
           fi
 
+      - name: Test menu links
+        run: |
+          sudo apt-get install -y lua5.1
+          lua5.1 scripts/test_menu.lua
+
       - name: Validate file structure
         run: |
           echo "Validating project structure..."

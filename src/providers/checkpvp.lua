@@ -1,12 +1,14 @@
 -- Check-PvP.fr Provider
--- Provides URLs for Check-PvP profiles with retail and classic support
+-- Provides URLs for Check-PvP profiles with retail, classic and Forever support
 
 local _, ns = ...
 
 -- Function to detect game version and set appropriate base URL
 local function GetCheckPvPBaseURL()
     local isClassic = ns.config.isClassicWoW
-    if isClassic then
+    if ns.utils.IS_FOREVER then
+        return "forever.check-pvp.fr"
+    elseif isClassic then
         return "check-pvp-classic.fr"
     else
         return "check-pvp.fr"
@@ -18,7 +20,7 @@ local checkpvp = {
     id = "checkpvp",
     name = "Check-PvP",
     enabled = true,
-    supportsClassic = true,  -- Supports both retail and classic
+    supportsClassic = true,  -- Supports retail, classic and Forever
     baseURL = GetCheckPvPBaseURL(),
 
     -- Generate Check-PvP URL for a player

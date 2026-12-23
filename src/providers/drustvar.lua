@@ -8,7 +8,7 @@ local drustvar = {
     id = "drustvar",
     name = "Drustvar",
     enabled = true,
-    supportsClassic = false, -- Retail only
+    supportsClassic = false, -- Retail and Forever only
     baseURL = "drustvar.com",
 
     -- Generate Drustvar URL for a player
@@ -27,6 +27,11 @@ local drustvar = {
         local englishRealm = ns.region.GetRealmSlug(realm)
 
         ns.utils.DebugPrint("Realm translation:", realm, "->", englishRealm)
+
+        -- Forever URL format: https://drustvar.com/forever/character/[REGION]/[NAME]-[SURNAME]
+        if ns.utils.IS_FOREVER then
+            return string.format("https://%s/forever/character/%s/%s-%s", self.baseURL, regionCode, name, englishRealm)
+        end
 
         -- Drustvar URL format: https://drustvar.com/character/[REGION]/[REALM]/[NAME]
         return string.format("https://%s/character/%s/%s/%s",

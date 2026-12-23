@@ -8,7 +8,7 @@ local seramate = {
     id = "seramate",
     name = "Seramate",
     enabled = true,
-    supportsClassic = false, -- Retail only
+    supportsClassic = false, -- Retail and Forever only
     baseURL = "seramate.com",
 
     -- Generate Seramate URL for a player
@@ -27,6 +27,11 @@ local seramate = {
         local englishRealm = ns.region.GetRealmSlug(realm)
 
         ns.utils.DebugPrint("Realm translation:", realm, "->", englishRealm)
+
+        -- Forever URL format: https://seramate.com/forever/[REGION]/[NAME]-[SURNAME]
+        if ns.utils.IS_FOREVER then
+            return string.format("https://%s/forever/%s/%s-%s", self.baseURL, regionCode, name, englishRealm)
+        end
 
         -- Seramate URL format: https://seramate.com/[REGION]/[REALM]/[NAME]
         return string.format("https://%s/%s/%s/%s",

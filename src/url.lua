@@ -22,5 +22,5 @@ function ns.url.GetNameRealmFormat(name, realm)
     if not name or not realm then return end
 
     local englishRealm = ns.region.GetRealmSlug(realm)
-    return string.format("%s-%s", name, englishRealm)
+    return string.format(ns.utils.IS_FOREVER and "%s %s" or "%s-%s", name, englishRealm)
 end

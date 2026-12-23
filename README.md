@@ -11,8 +11,8 @@
 [![CurseForge](https://img.shields.io/curseforge/dt/1317833?label=CurseForge&color=orange&logo=curseforge)](https://www.curseforge.com/wow/addons/pvp-profile)
 [![Wago](https://img.shields.io/badge/Wago-Install-blue?)](https://addons.wago.io/addons/pvp-profile)
 
-[![World of Warcraft](https://img.shields.io/badge/World%20of%20Warcraft-Midnight%20%7C%20MoP%20Classic-0084ff?&logo=battle.net)](https://worldofwarcraft.blizzard.com/ru-ru/midnight)
-[![Interface Version](https://img.shields.io/badge/Game%20Version-12.1.7%20|%205.5.4-brightgreen)](https://github.com/Kirom/PvP-Profile)
+[![World of Warcraft](https://img.shields.io/badge/World%20of%20Warcraft-Midnight%20%7C%20MoP%20Classic%20%7C%20Forever-0084ff?&logo=battle.net)](https://worldofwarcraft.blizzard.com/ru-ru/midnight)
+[![Interface Version](https://img.shields.io/badge/Game%20Version-12.1.7%20|%205.5.4%20|%201.60.1-brightgreen)](https://github.com/Kirom/PvP-Profile)
 [![GitHub issues](https://img.shields.io/github/issues/Kirom/PvP-Profile)](https://github.com/Kirom/PvP-Profile/issues)
 
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-7289DA?logo=discord)](https://discord.gg/5sMTavfNsE)
@@ -29,14 +29,15 @@ A modular World of Warcraft addon that provides convenient access to multiple Pv
 * **Right-click Integration**: Works on LFG entries, party members, guild members, friends, targets, and more
 * **Name-Realm Option**: Optional button to copy name-realm for manual searching
 * **Cross-realm Support**: Properly handles players from different realms
+* **WoW Forever Support**: Links to the Forever profiles of all three websites
 * **Region Detection**: Automatically detects your region (US, EU, KR, TW, CN)
 * **Comprehensive Coverage**: Works in all major player contexts
 
 ## 🔗 Supported Websites
 
-- **[Check-PvP.fr](https://check-pvp.fr/)** - Retail and [classic](https://check-pvp-classic.fr/) support
-- **[Drustvar.com](https://drustvar.com/)** - Retail only
-- **[Seramate.com](https://seramate.com/)** - Retail only
+- **[Check-PvP.fr](https://check-pvp.fr/)** - Retail, [Classic](https://check-pvp-classic.fr/) and [Forever](https://forever.check-pvp.fr/)
+- **[Drustvar.com](https://drustvar.com/)** - Retail and [Forever](https://drustvar.com/forever)
+- **[Seramate.com](https://seramate.com/)** - Retail and [Forever](https://seramate.com/forever)
 
 ## Installation
 
@@ -279,6 +280,7 @@ The project uses GitHub Actions for:
 PvPProfile/
 ├── PvPProfile.toc                  # Retail addon metadata and load order
 ├── PvPProfile_Classic.toc          # MoP Classic addon metadata and load order
+├── PvPProfile_Camelot.toc          # WoW Forever addon metadata and load order
 ├── .github/                        # GitHub Actions configuration
 ├── assets/                         # Images and screenshots
 │   └── README.md                   # Image documentation
@@ -343,9 +345,9 @@ See [ReleaseNotes](./ReleaseNotes) for the changes in each version.
 ## 💝 Acknowledgments
 
 ### **Website Creators & Providers**
-- **[Check-PvP.fr](https://check-pvp.fr/)** - Retail and [classic support](https://check-pvp-classic.fr/)
-- **[Drustvar.com](https://drustvar.com/)** - Retail only
-- **[Seramate.com](https://seramate.com/)** - Retail only
+- **[Check-PvP.fr](https://check-pvp.fr/)** - Retail, [Classic](https://check-pvp-classic.fr/) and [Forever](https://forever.check-pvp.fr/)
+- **[Drustvar.com](https://drustvar.com/)** - Retail and [Forever](https://drustvar.com/forever)
+- **[Seramate.com](https://seramate.com/)** - Retail and [Forever](https://seramate.com/forever)
 
 ### **Special Thanks**
 - The creators and maintainers of Check-PvP.fr, Drustvar.com, and Seramate.com for providing excellent PvP tracking services

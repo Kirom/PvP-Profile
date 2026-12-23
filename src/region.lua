@@ -3,6 +3,10 @@ local _, ns = ...
 -- Region detection module
 ns.region = {}
 
+-- Forever ships without the databases: it has no realms, and GetCurrentRegion() is enough there
+ns.regionIDs = ns.regionIDs or {}
+ns.realmSlugs = ns.realmSlugs or {}
+
 -- Region mapping
 local REGION_TO_LTD = { "us", "kr", "eu", "tw", "cn" }
 

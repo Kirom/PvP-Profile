@@ -3,6 +3,10 @@ local _, ns = ...
 -- Utility functions module
 ns.utils = {}
 
+-- WoW Forever (WOW_PROJECT_CAMELOT) has no realms, every character has a surname instead.
+-- PvP websites identify players by it, so the addon passes the surname around as the realm.
+ns.utils.IS_FOREVER = WOW_PROJECT_ID == 18
+
 -- Debug print function
 function ns.utils.DebugPrint(...)
     if ns.config.DEBUG then
@@ -23,16 +27,24 @@ function ns.utils.IsSecret(...)
     return false
 end
 
--- Parse name and realm from full name
-function ns.utils.GetNameRealm(fullName)
+-- Parse name and realm from full name, or use the given realm if the name has none
+function ns.utils.GetNameRealm(fullName, realm)
     ns.utils.DebugPrint("GetNameRealm: fullName =", fullName)
     if not fullName then return end
-    local name, realm = string.match(fullName, "^([^-]+)-(.+)$")
-    if not name then
-        name = fullName
-        realm = GetRealmName()
+    if realm == "" then
+        realm = nil
     end
-    return name, realm
+
+    if ns.utils.IS_FOREVER then
+        local firstName, surname = string.match(fullName, "^(%S+) ([^-]+)")
+        return firstName or fullName, surname or realm
+    end
+
+    local name, parsedRealm = string.match(fullName, "^([^-]+)-(.+)$")
+    if name then
+        return name, parsedRealm
+    end
+    return fullName, realm or GetRealmName()
 end
 
 -- Simple closure generator for menu callbacks
@@ -47,7 +59,7 @@ function ns.utils.IsClassicWoW()
     -- Use WOW_PROJECT_ID for reliable version detection
     -- Reference: https://warcraft.wiki.gg/wiki/WOW_PROJECT_ID
     local projectID = WOW_PROJECT_ID
-    local isClassic = projectID ~= 1 -- Not mainline retail
+    local isClassic = projectID ~= 1 and not ns.utils.IS_FOREVER -- Not mainline retail or Forever
     ns.utils.DebugPrint("Is Classic:", isClassic)
     return isClassic
 end

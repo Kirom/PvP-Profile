@@ -43,7 +43,7 @@ local function HasSecretIdentity(contextData)
     if not contextData then
         return false
     end
-    if ns.utils.IsSecret(contextData.name, contextData.server) then
+    if ns.utils.IsSecret(contextData.name, contextData.server, contextData.surname) then
         return true
     end
     local unit = contextData.unit
@@ -91,6 +91,11 @@ local function GetBNetAccountInfo(accountInfo)
     local realmName = gameAccountInfo.realmName
     local characterLevel = gameAccountInfo.characterLevel
 
+    -- Forever characters have a surname in their name; friends on other clients don't and are skipped
+    if ns.utils.IS_FOREVER then
+        characterName, realmName = ns.utils.GetNameRealm(characterName)
+    end
+
     return characterName, realmName, characterLevel
 end
 
@@ -108,11 +113,13 @@ local function GetNameRealmForMenu(owner, rootDescription, contextData)
 
     local name, realm
 
-    -- Use contextData.name and contextData.server if both are available
+    -- Patch 12.1.7 renamed contextData.server to surname, which still holds the realm on Retail
+    local server = contextData.server or contextData.surname
+
+    -- Use contextData.name and server if both are available
     -- This is the most reliable source for cross-realm players
-    if contextData.name and contextData.server then
-        name = contextData.name
-        realm = contextData.server
+    if contextData.name and server then
+        name, realm = ns.utils.GetNameRealm(contextData.name, server)
         ns.utils.DebugPrint("Data found in contextData: name =", name, "server =", realm)
         return name, realm
     end
@@ -121,9 +128,9 @@ local function GetNameRealmForMenu(owner, rootDescription, contextData)
     local unit = contextData.unit
     if unit and UnitExists(unit) then
         name, realm = ns.utils.GetNameRealm(UnitName(unit))
-        -- If we have contextData.server, prefer it over parsed realm
-        if contextData.server then
-            realm = contextData.server
+        -- If we have a server in contextData, prefer it over parsed realm
+        if server then
+            realm = server
             ns.utils.DebugPrint("Data found in unit name with contextData server: name =", name, "server =", realm)
         else
             ns.utils.DebugPrint("Data found in unit data: name =", name, "realm =", realm)
@@ -174,7 +181,8 @@ local function AddPvPProfileOptions(owner, rootDescription, contextData)
     if contextData then
         ns.utils.DebugPrint(
             "contextData.which =", contextData.which, "contextData.unit =", contextData.unit,
-            "contextData.name =", contextData.name, "contextData.server =", contextData.server
+            "contextData.name =", contextData.name, "contextData.server =", contextData.server,
+            "contextData.surname =", contextData.surname
         )
         if contextData.accountInfo then
             ns.utils.DebugPrint("Found accountInfo =", contextData.accountInfo)
@@ -252,6 +260,31 @@ local function AddPvPProfileOptions(owner, rootDescription, contextData)
     end
 end
 
+-- Get the player's name for an LFG menu on Forever
+local function GetForeverLFGName(owner)
+    -- Blizzard's menu opens on UIParent, and the clicked entry is the frame under the cursor
+    if owner == UIParent then
+        for _, frame in ipairs(GetMouseFoci()) do
+            local resultID = not frame:IsForbidden() and frame.resultID
+            local searchResultInfo = resultID and C_LFGList.GetSearchResultInfo(resultID)
+            if searchResultInfo then
+                return searchResultInfo.leaderName
+            end
+        end
+    -- The "LFG - How It Should Be" addon opens its menus on group member rows and listing rows
+    elseif LFGEnhanced and not owner:IsForbidden() then
+        return owner.whisperName or type(owner.entry) == "table" and owner.entry.name
+    end
+end
+
+-- LFG menus on Forever have no tag, so ModifyMenu can't reach them
+local function OnMenuPopulated(_, owner, rootDescription)
+    local name = not rootDescription.tag and GetForeverLFGName(owner)
+    if type(name) == "string" then
+        AddPvPProfileOptions(owner, rootDescription, { which = "OTHER_PLAYER", name = name })
+    end
+end
+
 -- Register menu hooks
 function ns.menu.RegisterMenuHooks()
     -- Check if the new Menu system is available (TWW+)
@@ -277,6 +310,10 @@ function ns.menu.RegisterMenuHooks()
             ModifyMenu("MENU_UNIT_SELF", ns.utils.GenerateClosure(AddPvPProfileOptions))
             ModifyMenu("MENU_UNIT_ENEMY_PLAYER", ns.utils.GenerateClosure(AddPvPProfileOptions))
             ModifyMenu("MENU_UNIT_OTHER_PLAYER", ns.utils.GenerateClosure(AddPvPProfileOptions))
+
+            if ns.utils.IS_FOREVER then
+                hooksecurefunc(Menu, "PopulateDescription", OnMenuPopulated)
+            end
         end)
 
         if success then

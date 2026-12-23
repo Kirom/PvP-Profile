@@ -14,8 +14,8 @@ local defaults = {
     -- Website enable/disable flags
     ENABLED_WEBSITES = {
         checkpvp = true,                          -- Enable Check-PvP.fr by default (supports classic)
-        drustvar = true,                          -- Enable Drustvar.com by default (retail only)
-        seramate = true,                          -- Enable Seramate.com by default (retail only)
+        drustvar = true,                          -- Enable Drustvar.com by default (retail and Forever)
+        seramate = true,                          -- Enable Seramate.com by default (retail and Forever)
     },
     isClassicWoW = ns.utils.IsClassicWoW(),
 }

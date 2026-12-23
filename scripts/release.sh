@@ -3,7 +3,7 @@
 # Release helper script for PvP Profile
 #
 # Automates the full release flow:
-#   1. (optional) Bump Retail/Classic interface versions in both TOC files
+#   1. (optional) Bump Retail/Classic/Forever interface versions in the TOC files
 #   2. Update the Game Version badge in README.md
 #   3. Scaffold ReleaseNotes/vX.Y.Z.md from a template (REQUIRED: the release
 #      workflow copies this file to CHANGELOG.md, so a release without it fails)
@@ -15,6 +15,7 @@
 # Options:
 #   --retail   <interface>   New Retail interface number   (e.g. 120005)
 #   --classic  <interface>   New Classic interface number  (e.g. 50504)
+#   --forever  <interface>   New Forever interface number  (e.g. 16001)
 #   --notes    <text>        One-line summary for the release notes / commit
 #   --type     <type>        Release type label (default: "Patch Release")
 #   -y, --yes                Skip confirmation prompts (non-interactive)
@@ -45,6 +46,7 @@ sed_i() {
 
 RETAIL_TOC="PvPProfile.toc"
 CLASSIC_TOC="PvPProfile_Classic.toc"
+FOREVER_TOC="PvPProfile_Camelot.toc" # WoW Forever, "Camelot" is its TOC suffix
 REPO_URL="https://github.com/Kirom/PvP-Profile"
 DISCORD_URL="https://discord.gg/5sMTavfNsE"
 
@@ -54,13 +56,14 @@ DISCORD_URL="https://discord.gg/5sMTavfNsE"
 NEW_VERSION=""
 NEW_RETAIL_INTERFACE=""
 NEW_CLASSIC_INTERFACE=""
+NEW_FOREVER_INTERFACE=""
 NOTES=""
 RELEASE_TYPE="Patch Release"
 ASSUME_YES=false
 DRY_RUN=false
 
 print_help() {
-    sed -n '3,26p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '3,27p' "$0" | sed 's/^# \{0,1\}//'
     exit 0
 }
 
@@ -68,6 +71,7 @@ while [[ $# -gt 0 ]]; do
     case "$1" in
         --retail)   NEW_RETAIL_INTERFACE="$2"; shift 2 ;;
         --classic)  NEW_CLASSIC_INTERFACE="$2"; shift 2 ;;
+        --forever)  NEW_FOREVER_INTERFACE="$2"; shift 2 ;;
         --notes)    NOTES="$2"; shift 2 ;;
         --type)     RELEASE_TYPE="$2"; shift 2 ;;
         -y|--yes)   ASSUME_YES=true; shift ;;
@@ -110,7 +114,7 @@ validate_interface() {
     fi
 }
 
-# Convert interface number to version string: 120005 -> 12.0.5, 50504 -> 5.5.4
+# Convert interface number to version string: 120005 -> 12.0.5, 50504 -> 5.5.4, 16001 -> 1.60.1
 convert_interface_to_version() {
     local interface_num=$1
     if [[ ${#interface_num} -eq 6 ]]; then
@@ -143,18 +147,18 @@ set_toc_interface() {
 }
 
 update_interface_versions_in_readme() {
-    local retail_version=$1 classic_version=$2 readme_file="README.md"
+    local retail_version=$1 classic_version=$2 forever_version=$3 readme_file="README.md"
     [ -f "$readme_file" ] || { echo -e "${RED}❌ README.md not found!${NC}"; return 1; }
-    local new_badge="[![Interface Version](https://img.shields.io/badge/Game%20Version-${retail_version}%20|%20${classic_version}-brightgreen)](${REPO_URL})"
+    local new_badge="[![Interface Version](https://img.shields.io/badge/Game%20Version-${retail_version}%20|%20${classic_version}%20|%20${forever_version}-brightgreen)](${REPO_URL})"
     awk -v new_badge="$new_badge" '
         /\[!\[Interface Version\]/ { print new_badge; next }
         { print }
     ' "$readme_file" > "${readme_file}.tmp" && mv "${readme_file}.tmp" "$readme_file"
-    echo -e "${GREEN}✅ README.md badge -> ${retail_version} | ${classic_version}${NC}"
+    echo -e "${GREEN}✅ README.md badge -> ${retail_version} | ${classic_version} | ${forever_version}${NC}"
 }
 
 create_release_notes() {
-    local version=$1 retail_version=$2 classic_version=$3 notes=$4 release_type=$5
+    local version=$1 retail_version=$2 classic_version=$3 forever_version=$4 notes=$5 release_type=$6
     local notes_file="ReleaseNotes/v${version}.md"
     local date_str
     date_str=$(date "+%B %-d, %Y" 2>/dev/null || date "+%B %d, %Y")
@@ -180,6 +184,7 @@ create_release_notes() {
 **Compatibility:**
 - **Retail**: World of Warcraft (${retail_version})
 - **MoP Classic**: Mists of Pandaria Classic (${classic_version})
+- **Forever**: World of Warcraft: Forever (${forever_version})
 
 ---
 
@@ -217,23 +222,31 @@ if [ -n "$NEW_CLASSIC_INTERFACE" ]; then
     validate_interface "$NEW_CLASSIC_INTERFACE"
     set_toc_interface "$CLASSIC_TOC" "$NEW_CLASSIC_INTERFACE"
 fi
+if [ -n "$NEW_FOREVER_INTERFACE" ]; then
+    validate_interface "$NEW_FOREVER_INTERFACE"
+    set_toc_interface "$FOREVER_TOC" "$NEW_FOREVER_INTERFACE"
+fi
 
 # Read effective interface versions from TOC files (source of truth)
 echo -e "${BLUE}🔍 Reading interface versions from TOC files...${NC}"
 RETAIL_INTERFACE=$(extract_interface_version "$RETAIL_TOC")
 CLASSIC_INTERFACE=$(extract_interface_version "$CLASSIC_TOC")
+FOREVER_INTERFACE=$(extract_interface_version "$FOREVER_TOC")
 [ -n "$RETAIL_INTERFACE" ]  || { echo -e "${RED}❌ Could not read interface from $RETAIL_TOC${NC}"; exit 1; }
 [ -n "$CLASSIC_INTERFACE" ] || { echo -e "${RED}❌ Could not read interface from $CLASSIC_TOC${NC}"; exit 1; }
+[ -n "$FOREVER_INTERFACE" ] || { echo -e "${RED}❌ Could not read interface from $FOREVER_TOC${NC}"; exit 1; }
 
 RETAIL_VERSION=$(convert_interface_to_version "$RETAIL_INTERFACE")
 CLASSIC_VERSION=$(convert_interface_to_version "$CLASSIC_INTERFACE")
+FOREVER_VERSION=$(convert_interface_to_version "$FOREVER_INTERFACE")
 
 echo -e "${BLUE}📋 Interface versions:${NC}"
 echo -e "   Retail:  ${GREEN}$RETAIL_VERSION${NC} (Interface: $RETAIL_INTERFACE)"
 echo -e "   Classic: ${GREEN}$CLASSIC_VERSION${NC} (Interface: $CLASSIC_INTERFACE)"
+echo -e "   Forever: ${GREEN}$FOREVER_VERSION${NC} (Interface: $FOREVER_INTERFACE)"
 
 # Update README badge
-update_interface_versions_in_readme "$RETAIL_VERSION" "$CLASSIC_VERSION"
+update_interface_versions_in_readme "$RETAIL_VERSION" "$CLASSIC_VERSION" "$FOREVER_VERSION"
 
 # Get current version from the latest tag
 CURRENT_VERSION=$(git describe --tags --abbrev=0 2>/dev/null || echo "unknown")
@@ -259,7 +272,7 @@ if git tag -l "v$NEW_VERSION" | grep -q "v$NEW_VERSION"; then
 fi
 
 # Scaffold release notes (REQUIRED by the release workflow)
-create_release_notes "$NEW_VERSION" "$RETAIL_VERSION" "$CLASSIC_VERSION" "$NOTES" "$RELEASE_TYPE"
+create_release_notes "$NEW_VERSION" "$RETAIL_VERSION" "$CLASSIC_VERSION" "$FOREVER_VERSION" "$NOTES" "$RELEASE_TYPE"
 
 # Show all staged changes
 echo -e "\n${BLUE}📋 Pending changes:${NC}"
@@ -281,16 +294,16 @@ confirm "🤔 Commit, tag and push release v$NEW_VERSION?" || {
 }
 
 # Commit everything related to the release
-COMMIT_MSG="Release v$NEW_VERSION (interface $RETAIL_VERSION/$CLASSIC_VERSION)"
+COMMIT_MSG="Release v$NEW_VERSION (interface $RETAIL_VERSION/$CLASSIC_VERSION/$FOREVER_VERSION)"
 [ -n "$NOTES" ] && COMMIT_MSG="$COMMIT_MSG: $NOTES"
 
 echo -e "${BLUE}💾 Committing...${NC}"
-git add README.md "$RETAIL_TOC" "$CLASSIC_TOC" "ReleaseNotes/v${NEW_VERSION}.md"
+git add README.md "$RETAIL_TOC" "$CLASSIC_TOC" "$FOREVER_TOC" "ReleaseNotes/v${NEW_VERSION}.md"
 # Nothing is staged when the notes were committed earlier and no interface changed
 git diff --cached --quiet || git commit -m "$COMMIT_MSG"
 
 echo -e "${BLUE}🏷️  Tagging v$NEW_VERSION...${NC}"
-git tag "v$NEW_VERSION" -m "Release version $NEW_VERSION (Interface: $RETAIL_VERSION/$CLASSIC_VERSION)"
+git tag "v$NEW_VERSION" -m "Release version $NEW_VERSION (Interface: $RETAIL_VERSION/$CLASSIC_VERSION/$FOREVER_VERSION)"
 
 echo -e "${BLUE}⬆️  Pushing...${NC}"
 git push origin "$CURRENT_BRANCH"

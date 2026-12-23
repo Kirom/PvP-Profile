@@ -7,9 +7,9 @@
 ## ✨ Key Features
 
 ### 🔗 Multi-Website Support
-- **Check-PvP.fr** - Retail and Classic WoW support
-- **Drustvar.com** - Retail WoW tracking
-- **Seramate.com** - Retail WoW profiles
+- **Check-PvP.fr** - Retail, Classic and Forever support
+- **Drustvar.com** - Retail and Forever tracking
+- **Seramate.com** - Retail and Forever profiles
 - **Easy Expansion** - Modular system for adding new providers
 
 ### 🚀 Want More Websites?
@@ -132,7 +132,7 @@
 ### 🔧 **Flexibility**
 - Choose which websites work best for you
 - Modular design allows easy addition of new providers
-- Works with both Retail and Classic WoW
+- Works with Retail, MoP Classic and WoW Forever
 
 ### 🛡️ **Reliability**
 - Automatic region and realm detection

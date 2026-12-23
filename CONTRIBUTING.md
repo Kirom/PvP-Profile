@@ -128,6 +128,7 @@ scripts/release.sh [VERSION] [options]
 | --- | --- |
 | `--retail <interface>` | New Retail interface number (e.g. `120005`), updates `PvPProfile.toc` |
 | `--classic <interface>` | New Classic interface number (e.g. `50504`), updates `PvPProfile_Classic.toc` |
+| `--forever <interface>` | New Forever interface number (e.g. `16001`), updates `PvPProfile_Camelot.toc` |
 | `--notes <text>` | One-line summary used in the release notes and commit message |
 | `--type <type>` | Release type label (default: `Patch Release`) |
 | `-y`, `--yes` | Skip confirmation prompts (non-interactive) |
@@ -139,7 +140,7 @@ the README badge from them. The addon version comes from the git tag.
 
 #### What it does
 
-1. Bumps interface versions in both TOC files (if `--retail`/`--classic` given)
+1. Bumps interface versions in the TOC files (if `--retail`/`--classic`/`--forever` given)
 2. Syncs the README Game Version badge
 3. Scaffolds `ReleaseNotes/v<version>.md` (skipped if it already exists, so you
    can pre-write detailed notes)

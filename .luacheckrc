@@ -48,6 +48,9 @@ read_globals = {
     "UnitExists",
     "issecretvalue",
     "GetCurrentRegion",
+    "GetMouseFoci",
+    "hooksecurefunc",
+    "LFGEnhanced",
     "IsControlKeyDown",
     "WOW_PROJECT_ID",
 }
